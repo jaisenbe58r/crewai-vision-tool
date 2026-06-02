@@ -1,0 +1,25 @@
+crew:
+  name: "CrewaiVisionToolCrew"
+  description: "Crew para análisis de documentos con múltiples herramientas OCR y validación"
+  process: "sequential"
+  verbose: true
+  
+  # Orden de ejecución de las tareas
+  task_sequence:
+    - text_extraction_task_ollama_vision
+    - text_extraction_task_tesseract
+    - text_extraction_task_easyocr_tool
+    - text_analysis_task_ollama_vision
+    - text_analysis_task_tesseract
+    - text_analysis_task_easyocr_tool
+    - document_validation_task
+  
+  # Configuración de archivos de salida
+  output_files:
+    text_extraction_task_ollama_vision: "output/albaran_analysis_ollama_vision.txt"
+    text_extraction_task_tesseract: "output/albaran_analysis_tesseract.txt"
+    text_extraction_task_easyocr_tool: "output/albaran_analysis_easyocr_tool.txt"
+    text_analysis_task_ollama_vision: "output/albaran_analysis_ollama_vision.json"
+    text_analysis_task_tesseract: "output/albaran_analysis_tesseract.json"
+    text_analysis_task_easyocr_tool: "output/albaran_analysis_easyocr_tool.json"
+    document_validation_task: "output/document_final.json" 

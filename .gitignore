@@ -1,0 +1,32 @@
+# Entorno y secretos
+.env
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Salidas generadas por el crew (se conservan vacías con .gitkeep)
+output/*
+!output/.gitkeep
+extracted_text*.txt
+albaran_analysis*.json
+document_final.json
+validation_report.md
+
+# Modelos / caches de OCR
+.EasyOCR/
+.paddleocr/

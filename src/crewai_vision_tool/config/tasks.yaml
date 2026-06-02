@@ -1,0 +1,117 @@
+
+text_extraction_task_ollama_vision:
+  agent: image_text_extractor_ollama_vision
+  description: >
+    Extrae todo el texto legible de `{image_url}`. Incluye encabezados, direcciones,
+    líneas de productos, subtotales, impuestos y totales. Conserva el orden lógico
+    de lectura. Si detectas tablas, representa su delimitación con Markdown simple
+    (por ejemplo, filas separadas por líneas). No inventes datos.
+  expected_output: >
+    Texto completo extraído en formato libre (Markdown permitido) que preserve
+    la estructura lógica del documento.
+  output_file: output/extracted_text_ollama.txt
+  max_iter: 1
+  async_execution: true
+
+text_extraction_task_tesseract:
+  agent: image_text_extractor_tesseract
+  description: >
+    Extrae el texto de `{image_url}` con enfoque en claridad y limpieza. Respeta
+    saltos de línea donde separen campos clave (líneas de productos, totales).
+    Marca cualquier fragmento ilegible en vez de inferirlo.
+  expected_output: >
+    Texto completo extraído (Markdown permitido), sin caracteres espurios y con
+    saltos de línea representativos.
+  output_file: output/extracted_text_tesseract.txt
+  max_iter: 1
+  async_execution: true
+
+text_extraction_task_easyocr:
+  agent: image_text_extractor_easyocr
+  description: >
+    Extrae el texto de `{image_url}` en escenarios multilingües y layouts mixtos.
+    Señala regiones de tabla cuando corresponda. No completes campos ausentes.
+  expected_output: >
+    Texto completo extraído (Markdown permitido), preservando el orden y añadiendo
+    separadores lógicos solo cuando mejoren la legibilidad.
+  output_file: output/extracted_text_easyocr.txt
+  max_iter: 1
+  async_execution: true
+
+# ======================================
+# 2) ANÁLISIS 
+# ======================================
+text_analysis_task_ollama_vision:
+  agent: image_text_analyser
+  description: >
+    Convierte el texto extraído por Ollama Vision a un JSON de albarán con la
+    estructura especificada. Normaliza fechas (YYYY-MM-DD) y números (punto decimal).
+    Si un campo no existe o es dudoso, usa null. La lista de items debe contener
+    todos los productos detectados.
+  expected_output: >
+    JSON válido con esta estructura de pydantic: Albaran, poner confidence en null en este caso.
+    Nunva inventes datos, solo usa los datos que te proporcionan.
+    Si no hay datos devuelves json con null en todos los campos.
+    
+  output_file: output/albaran_analysis_ollama.json
+  num_retries: 2
+  context:
+    - text_extraction_task_ollama_vision
+
+text_analysis_task_tesseract:
+  agent: image_text_analyser
+  description: >
+    Convierte el texto extraído por Tesseract a JSON de albarán. Aplica las
+    mismas reglas de normalización y null para ausencias. Si no cuadra la suma
+    de items con el total, indícalo en un campo auxiliar "discrepancy_note".
+  expected_output: >
+    JSON válido con esta estructura de pydantic: Albaran, poner confidence en null en este caso.
+    Nunva inventes datos, solo usa los datos que te proporcionan.
+    Si no hay datos devuelves json con null en todos los campos.
+  output_file: output/albaran_analysis_tesseract.json
+  num_retries: 2
+  context:
+    - text_extraction_task_tesseract
+
+text_analysis_task_easyocr:
+  agent: image_text_analyser
+  description: >
+    Convierte el texto extraído por EasyOCR a JSON de albarán, respetando reglas
+    de normalización. Si un SKU no es inequívoco, deja null y conserva la
+    descripción completa del producto.
+  expected_output: >
+    JSON válido con esta estructura de pydantic: Albaran, poner confidence en null en este caso.
+    Nunva inventes datos, solo usa los datos que te proporcionan.
+    Si no hay datos devuelves json con null en todos los campos.
+  output_file: output/albaran_analysis_easyocr.json
+  num_retries: 2
+  context:
+    - text_extraction_task_easyocr
+
+# ==========================
+# 3) VALIDACIÓN Y CONSOLIDADO
+# ==========================
+document_validation_task:
+  agent: document_validator
+  description: >
+    Compara los tres JSON generados (Ollama Vision, Tesseract, EasyOCR).
+    Objetivos:
+      1) Detectar inconsistencias y campos conflictivos.
+      2) Priorizar valores con mayor coincidencia/claridad textual.
+      3) La lista de productos es muy importante, y debe tener todos los productos 
+      que aparecen en el albaran. Importante no poner mas productos de los que hay en el documento.
+      4) Validar coherencia matemática (sumas de líneas vs totales).
+      5) Especial importancia las cantidades/unidades de los productos.
+      6) Producir un JSON final consolidado.
+      7) Emitir un reporte de validación con decisiones y confianza por sección.
+  expected_output: >
+    - document_final.json: albarán consolidado (misma estructura objetivo). Anadiendo el campo "confidence" a cada producto con el nivel de confianza de la extracción.
+    - validation_report.md: resumen ejecutivo, discrepancias por sección,
+      decisiones de consolidación, nivel de confianza (alto/medio/bajo)
+      y recomendaciones.
+  output_file: output/document_final.json
+  num_retries: 2
+  context:
+    - text_analysis_task_ollama_vision
+    - text_analysis_task_tesseract
+    - text_analysis_task_easyocr
