@@ -42,3 +42,7 @@ type = "crew"
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = [
+    "e2e: prueba end-to-end real del crew (requiere RUN_E2E=1 y OPENAI_API_KEY)",
+    "e2e_mock: prueba end-to-end con LLM y OCR mockeados (requiere crewai instalado)",
+]

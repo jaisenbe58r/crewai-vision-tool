@@ -11,7 +11,7 @@ con `spec.md`, `plan.md`, `tasks.md` y, según aplique, `research.md`, `data-mod
 2. Redacta con `write-spec` y `domain-modeling`; revisa con `spec-quality-review` (PASS).
 3. Planifica con `technical-planning` y fragmenta con `task-breakdown`.
 
-Numeración: incremental de 3 dígitos, sin reutilizar. El siguiente disponible es **004**.
+Numeración: incremental de 3 dígitos, sin reutilizar. El siguiente disponible es **005**.
 
 ## Catálogo
 
@@ -20,6 +20,7 @@ Numeración: incremental de 3 dígitos, sin reutilizar. El siguiente disponible 
 | 001 | extraccion-albaranes | Extracción y estructuración de albaranes desde imágenes | ready | spec, plan, research, data-model, quickstart, tasks, contracts |
 | 002 | fix-crew-config | Corrección de configuración del crew (parámetros ignorados y tarea multiobjetivo) | done | spec, plan, tasks |
 | 003 | esquema-null-honesto | Esquema `Albaran` null-honesto y coherencia en consolidación | done | spec, plan, data-model, tasks, contracts |
+| 004 | bateria-de-tests | Batería de tests unitarios + e2e (mockeado CI y real gated) | ready | spec, plan, tasks |
 
 ## Estados
 
