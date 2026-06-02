@@ -19,6 +19,9 @@ dependencies = [
     "PyYAML>=6.0",
 ]
 
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
 [project.scripts]
 crewai_vision_tool = "crewai_vision_tool.main:run"
 run_crew = "crewai_vision_tool.main:run"
@@ -35,3 +38,7 @@ packages = ["src/crewai_vision_tool"]
 
 [tool.crewai]
 type = "crew"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

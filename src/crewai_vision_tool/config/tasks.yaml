@@ -10,7 +10,6 @@ text_extraction_task_ollama_vision:
     Texto completo extraído en formato libre (Markdown permitido) que preserve
     la estructura lógica del documento.
   output_file: output/extracted_text_ollama.txt
-  max_iter: 1
   async_execution: true
 
 text_extraction_task_tesseract:
@@ -23,7 +22,6 @@ text_extraction_task_tesseract:
     Texto completo extraído (Markdown permitido), sin caracteres espurios y con
     saltos de línea representativos.
   output_file: output/extracted_text_tesseract.txt
-  max_iter: 1
   async_execution: true
 
 text_extraction_task_easyocr:
@@ -35,7 +33,6 @@ text_extraction_task_easyocr:
     Texto completo extraído (Markdown permitido), preservando el orden y añadiendo
     separadores lógicos solo cuando mejoren la legibilidad.
   output_file: output/extracted_text_easyocr.txt
-  max_iter: 1
   async_execution: true
 
 # ======================================
@@ -53,14 +50,13 @@ text_analysis_task_ollama_vision:
     document_info (type, number, date en YYYY-MM-DD, company, nif),
     client (name, nif, address, contact),
     items (lista de productos con description, quantity, unit_price, base,
-    total_price y confidence en null en esta fase),
+    total_price),
     totals (subtotal, base_total, tax, total),
     delivery (date, location, conditions) y notes.
     La lista de items debe incluir todos los productos detectados, ni más ni menos.
     Usa null en cualquier campo ausente o dudoso; nunca inventes datos.
     Si el texto no es legible, devuelve el JSON con null en todos los campos.
   output_file: output/albaran_analysis_ollama.json
-  num_retries: 2
   context:
     - text_extraction_task_ollama_vision
 
@@ -75,14 +71,13 @@ text_analysis_task_tesseract:
     document_info (type, number, date en YYYY-MM-DD, company, nif),
     client (name, nif, address, contact),
     items (lista de productos con description, quantity, unit_price, base,
-    total_price y confidence en null en esta fase),
+    total_price),
     totals (subtotal, base_total, tax, total),
     delivery (date, location, conditions) y notes.
     La lista de items debe incluir todos los productos detectados, ni más ni menos.
     Usa null en cualquier campo ausente o dudoso; nunca inventes datos.
     Si el texto no es legible, devuelve el JSON con null en todos los campos.
   output_file: output/albaran_analysis_tesseract.json
-  num_retries: 2
   context:
     - text_extraction_task_tesseract
 
@@ -97,14 +92,13 @@ text_analysis_task_easyocr:
     document_info (type, number, date en YYYY-MM-DD, company, nif),
     client (name, nif, address, contact),
     items (lista de productos con description, quantity, unit_price, base,
-    total_price y confidence en null en esta fase),
+    total_price),
     totals (subtotal, base_total, tax, total),
     delivery (date, location, conditions) y notes.
     La lista de items debe incluir todos los productos detectados, ni más ni menos.
     Usa null en cualquier campo ausente o dudoso; nunca inventes datos.
     Si el texto no es legible, devuelve el JSON con null en todos los campos.
   output_file: output/albaran_analysis_easyocr.json
-  num_retries: 2
   context:
     - text_extraction_task_easyocr
 
@@ -114,24 +108,44 @@ text_analysis_task_easyocr:
 document_validation_task:
   agent: document_validator
   description: >
-    Compara los tres JSON generados (Ollama Vision, Tesseract, EasyOCR).
-    Objetivos:
+    Compara los tres JSON generados (Ollama Vision, Tesseract, EasyOCR) y produce
+    el albarán consolidado más fiable. Objetivos:
       1) Detectar inconsistencias y campos conflictivos.
       2) Priorizar valores con mayor coincidencia/claridad textual.
-      3) La lista de productos es muy importante, y debe tener todos los productos 
+      3) La lista de productos es muy importante, y debe tener todos los productos
       que aparecen en el albaran. Importante no poner mas productos de los que hay en el documento.
-      4) Validar coherencia matemática (sumas de líneas vs totales).
+      4) Validar coherencia matemática (sumas de líneas vs totales); si no cuadra,
+      refleja la discrepancia con null/nota, nunca inventes ni fabriques el total.
       5) Especial importancia las cantidades/unidades de los productos.
-      6) Producir un JSON final consolidado.
-      7) Emitir un reporte de validación con decisiones y confianza por sección.
+      6) Asignar a cada ítem un campo "confidence" (alto/medio/bajo) según el acuerdo entre motores.
+    Usa null en cualquier campo ausente o dudoso; nunca inventes datos.
   expected_output: >
-    - document_final.json: albarán consolidado (misma estructura objetivo). Anadiendo el campo "confidence" a cada producto con el nivel de confianza de la extracción.
-    - validation_report.md: resumen ejecutivo, discrepancias por sección,
-      decisiones de consolidación, nivel de confianza (alto/medio/bajo)
-      y recomendaciones.
+    Un único objeto JSON válido con el albarán consolidado (misma estructura objetivo:
+    document_info, client, items, totals, delivery, notes), añadiendo a cada ítem el
+    campo "confidence" (alto/medio/bajo). Usa null en campos ausentes; no inventes datos.
   output_file: output/document_final.json
-  num_retries: 2
   context:
+    - text_analysis_task_ollama_vision
+    - text_analysis_task_tesseract
+    - text_analysis_task_easyocr
+
+# ==========================
+# 4) REPORTE DE VALIDACIÓN
+# ==========================
+validation_report_task:
+  agent: document_validator
+  description: >
+    A partir del albarán consolidado y de los tres análisis, redacta un reporte de
+    validación legible. No modifiques el JSON consolidado: solo explica las decisiones.
+    Incluye discrepancias detectadas entre motores, criterio de consolidación elegido
+    y, si la suma de líneas no cuadra con los totales, indícalo explícitamente sin inventar.
+  expected_output: >
+    Un documento Markdown con: resumen ejecutivo, discrepancias por sección,
+    decisiones de consolidación, nivel de confianza (alto/medio/bajo) por sección
+    y recomendaciones. No incluye JSON.
+  output_file: output/validation_report.md
+  context:
+    - document_validation_task
     - text_analysis_task_ollama_vision
     - text_analysis_task_tesseract
     - text_analysis_task_easyocr

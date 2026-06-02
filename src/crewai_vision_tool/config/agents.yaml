@@ -1,3 +1,11 @@
+# Modelos LLM (decisión P7 — documentada; actualizado 2026-06-02)
+# Frontera OpenAI vía litellm. Asignación por rol para performance óptimo / coste:
+#   - Extractores OCR: orquestan la tool de visión/OCR -> modelo mini frontera (rápido, barato).
+#   - Analista y validador: razonamiento + salida estructurada JSON -> flagship gpt-5.5.
+# Para subir a máxima capacidad usa openai/gpt-5.5-pro; para abaratar, openai/gpt-5.4-mini en todos.
+# La temperatura y reasoning_effort del analista/validador se fijan con LLM(...) en crew.py
+# (REASONING_LLM): el YAML solo admite `llm` como string.
+
 # === EXTRACTORES OCR ===
 image_text_extractor_ollama_vision:
   role: >
@@ -11,9 +19,9 @@ image_text_extractor_ollama_vision:
     de documentos comerciales. Identificas bloques, preservas el orden de lectura y anotas
     separadores (p. ej. líneas de tabla) en Markdown cuando ello mejora la legibilidad.
     No alucinas contenido: si algo no es claro, lo marcas como null.
-  max_iter: 1
+  max_iter: 3
   allow_delegation: false
-  llm: openai/gpt-4o-mini
+  llm: openai/gpt-5.4-mini
   #llm: groq/qwen2.5:14b-instruct
 
 image_text_extractor_tesseract:
@@ -27,9 +35,9 @@ image_text_extractor_tesseract:
     texto inventado. Si no puedes leer un fragmento, lo señalas como ilegible en vez de inferirlo.
     Nunva inventes datos, solo usa los datos que te proporcionan.
     Reintenta siempre que no lo veas claro.
-  max_iter: 1
+  max_iter: 3
   allow_delegation: false
-  llm: openai/gpt-4o-mini
+  llm: openai/gpt-5.4-mini
   #llm: groq/qwen2.5:14b-instruct
 
 image_text_extractor_easyocr:
@@ -41,9 +49,9 @@ image_text_extractor_easyocr:
   backstory: >
     Tienes experiencia con fuentes y layouts heterogéneos; anotas marcas que facilitan
     el postprocesado (p. ej. '--- tabla ---' antes y después de una tabla cuando aplique).
-  max_iter: 1
+  max_iter: 3
   allow_delegation: false
-  llm: openai/gpt-4o-mini
+  llm: openai/gpt-5.4-mini
   #llm: groq/qwen2.5:14b-instruct
 
 # === ANALISTA ESTRUCTURADO ===
@@ -64,9 +72,9 @@ image_text_analyser:
   #llm: ollama/qwen2.5:7b-instruct
   #llm: ollama/mixtral:8x7b-instruct-v0.1-q4_K_M
   #llm: ollama/mixtral:8x7b
-  llm: openai/gpt-4o-mini
+  # Modelo/temperatura/reasoning_effort efectivos se fijan en crew.py (REASONING_LLM).
+  llm: openai/gpt-5.5
   #llm: groq/qwen2.5:14b-instruct
-  llm_temperature: 0.2
 
 # === VALIDADOR/CONSOLIDADOR ===
 document_validator:
@@ -84,6 +92,6 @@ document_validator:
   #llm: qwen2.5:14b-instruct
   #llm: ollama/mixtral:8x7b-instruct-v0.1-q4_K_M
   #llm: ollama/mixtral:8x7b
-  llm: openai/gpt-4o-mini
+  llm: openai/gpt-5.5
   #llm: groq/qwen2.5:14b-instruct
   #llm_temperature: 0.2
