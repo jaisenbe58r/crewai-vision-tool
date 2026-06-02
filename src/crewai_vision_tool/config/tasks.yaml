@@ -49,10 +49,16 @@ text_analysis_task_ollama_vision:
     Si un campo no existe o es dudoso, usa null. La lista de items debe contener
     todos los productos detectados.
   expected_output: >
-    JSON válido con esta estructura de pydantic: Albaran, poner confidence en null en este caso.
-    Nunva inventes datos, solo usa los datos que te proporcionan.
-    Si no hay datos devuelves json con null en todos los campos.
-    
+    Un único objeto JSON válido con los campos del albarán:
+    document_info (type, number, date en YYYY-MM-DD, company, nif),
+    client (name, nif, address, contact),
+    items (lista de productos con description, quantity, unit_price, base,
+    total_price y confidence en null en esta fase),
+    totals (subtotal, base_total, tax, total),
+    delivery (date, location, conditions) y notes.
+    La lista de items debe incluir todos los productos detectados, ni más ni menos.
+    Usa null en cualquier campo ausente o dudoso; nunca inventes datos.
+    Si el texto no es legible, devuelve el JSON con null en todos los campos.
   output_file: output/albaran_analysis_ollama.json
   num_retries: 2
   context:
@@ -65,9 +71,16 @@ text_analysis_task_tesseract:
     mismas reglas de normalización y null para ausencias. Si no cuadra la suma
     de items con el total, indícalo en un campo auxiliar "discrepancy_note".
   expected_output: >
-    JSON válido con esta estructura de pydantic: Albaran, poner confidence en null en este caso.
-    Nunva inventes datos, solo usa los datos que te proporcionan.
-    Si no hay datos devuelves json con null en todos los campos.
+    Un único objeto JSON válido con los campos del albarán:
+    document_info (type, number, date en YYYY-MM-DD, company, nif),
+    client (name, nif, address, contact),
+    items (lista de productos con description, quantity, unit_price, base,
+    total_price y confidence en null en esta fase),
+    totals (subtotal, base_total, tax, total),
+    delivery (date, location, conditions) y notes.
+    La lista de items debe incluir todos los productos detectados, ni más ni menos.
+    Usa null en cualquier campo ausente o dudoso; nunca inventes datos.
+    Si el texto no es legible, devuelve el JSON con null en todos los campos.
   output_file: output/albaran_analysis_tesseract.json
   num_retries: 2
   context:
@@ -80,9 +93,16 @@ text_analysis_task_easyocr:
     de normalización. Si un SKU no es inequívoco, deja null y conserva la
     descripción completa del producto.
   expected_output: >
-    JSON válido con esta estructura de pydantic: Albaran, poner confidence en null en este caso.
-    Nunva inventes datos, solo usa los datos que te proporcionan.
-    Si no hay datos devuelves json con null en todos los campos.
+    Un único objeto JSON válido con los campos del albarán:
+    document_info (type, number, date en YYYY-MM-DD, company, nif),
+    client (name, nif, address, contact),
+    items (lista de productos con description, quantity, unit_price, base,
+    total_price y confidence en null en esta fase),
+    totals (subtotal, base_total, tax, total),
+    delivery (date, location, conditions) y notes.
+    La lista de items debe incluir todos los productos detectados, ni más ni menos.
+    Usa null en cualquier campo ausente o dudoso; nunca inventes datos.
+    Si el texto no es legible, devuelve el JSON con null en todos los campos.
   output_file: output/albaran_analysis_easyocr.json
   num_retries: 2
   context:

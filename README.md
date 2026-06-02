@@ -140,6 +140,16 @@ Esquema del JSON (`Albaran`): información del documento (número, fecha, empres
 - **Ollama no responde**: inicia el servicio (`ollama serve`) y descarga el modelo (`ollama pull llama3.2-vision`).
 - **PaddleOCR**: es opcional y puede requerir versiones específicas; el crew no lo usa por defecto.
 
+## Desarrollo con CrewAI Skills
+
+Este repositorio incluye el pack oficial de [CrewAI Skills](https://docs.crewai.com/en/skills) en `.agents/skills/`, que aporta a los agentes de código (Cursor, Codex, etc.) el contexto y las convenciones de CrewAI (diseño de agentes/tareas, scaffolding y consulta de docs). Para reinstalarlo o actualizarlo:
+
+```bash
+npx skills add crewaiinc/skills
+```
+
+Las decisiones de diseño de `agents.yaml`/`tasks.yaml` siguen las guías `design-agent` y `design-task` (p. ej. `expected_output` descriptivo + `output_pydantic` para la salida tipada).
+
 ## Licencia
 
 Distribuido bajo licencia [MIT](LICENSE).
